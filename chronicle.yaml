@@ -4329,6 +4329,12 @@ paths:
       - Study
       summary: Recover the participant form session from its cookie
       operationId: recoverParticipantFormSession
+      parameters:
+      - in: header
+        name: X-Chronicle-Form-CSRF
+        description: When supplied, recover only the form session matched by this token and the session cookie.
+        schema:
+          type: string
       responses:
         '406':
           $ref: '#/components/responses/NotAcceptable'
