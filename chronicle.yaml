@@ -7161,6 +7161,15 @@ components:
       - studyId
       - participantId
 
+    AndroidCaptureHoldReason:
+      type: string
+      nullable: true
+      description: Closed reason captures were withheld at the diagnostic observation time.
+      enum:
+      - ORIGINAL_AUTHORIZATION_MISSING
+      - CAPTURE_CLOCK_DISPUTED
+      - SERVER_REFUSED_CAPTURE
+      - null
     AndroidDiagnosticCodeSummary:
       type: object
       required: [eventId, moduleFamily, issueCode, occurrenceCount, firstOccurredAt, lastOccurredAt]
@@ -7186,6 +7195,8 @@ components:
         errorType:
           type: string
           nullable: true
+        captureHoldReason:
+          $ref: '#/components/schemas/AndroidCaptureHoldReason'
     AndroidDiagnosticsHistoryRow:
       type: object
       required: [participantId, day, codes]
@@ -8352,6 +8363,8 @@ components:
           type: string
           maxLength: 128
           nullable: true
+        captureHoldReason:
+          $ref: '#/components/schemas/AndroidCaptureHoldReason'
 
 
     AndroidDeviceSettingsEvent:
