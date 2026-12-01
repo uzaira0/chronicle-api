@@ -908,6 +908,8 @@ paths:
         - $ref: '#/components/parameters/chronicleRandomDeviceIdHeader'
         - $ref: '#/components/parameters/mobileApiKeyHeader'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '429':
@@ -961,6 +963,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CollectionAcknowledgment'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1001,6 +1005,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ChronicleData'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1043,6 +1049,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidSensorSample'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '429':
@@ -1085,6 +1093,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidSensorSample'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '429':
@@ -1127,6 +1137,8 @@ paths:
               items:
                 $ref: '#/components/schemas/BatterySample'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1178,6 +1190,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidInteractionEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1229,6 +1243,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidAudioActivityEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1280,6 +1296,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidAudioContentEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1330,6 +1348,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidNotificationActivityEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1380,6 +1400,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidSleepEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1430,6 +1452,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidActivityRecognitionEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1480,6 +1504,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidHealthMetricEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1530,6 +1556,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidConnectivityStateEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1581,6 +1609,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidAppNetworkUsageEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1631,6 +1661,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidDeviceSettingsEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1691,6 +1723,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidUploadDiagnosticEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1727,6 +1761,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ScreenTimeUsageEnvelope'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '406':
           $ref: '#/components/responses/NotAcceptable'
         '429':
@@ -1779,6 +1815,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CollectionAcknowledgment'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1827,6 +1865,8 @@ paths:
               items:
                 $ref: '#/components/schemas/IosBatterySample'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1879,6 +1919,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidConnectivityStateEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -1932,6 +1974,8 @@ paths:
               items:
                 $ref: '#/components/schemas/AndroidHealthMetricEvent'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '404':
           $ref: '#/components/responses/NotFound'
         '406':
@@ -5267,6 +5311,8 @@ paths:
       - $ref: '#/components/parameters/studyId'
       - $ref: '#/components/parameters/participantId'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
           description: OK
           content:
@@ -5535,6 +5581,8 @@ paths:
       - $ref: '#/components/parameters/studyId'
       - $ref: '#/components/parameters/participantId'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
           description: OK
           content:
@@ -5570,6 +5618,8 @@ paths:
       - $ref: '#/components/parameters/studyId'
       - $ref: '#/components/parameters/participantId'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
           description: OK
           content:
@@ -5599,6 +5649,8 @@ paths:
       - $ref: '#/components/parameters/participantId'
       - $ref: '#/components/parameters/chronicleRandomDeviceIdHeader'
       responses:
+        '503':
+          $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
           description: OK
           content:
@@ -5678,6 +5730,15 @@ components:
           schema:
             type: integer
             minimum: 0
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+    CollectionClockUnavailable:
+      description: >-
+        The service cannot verify collection timing. Retain unsent records and retry after clocks agree
+        and any disputed collection boundary has been reviewed.
       content:
         application/json:
           schema:
