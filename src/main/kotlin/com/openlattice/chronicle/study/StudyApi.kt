@@ -86,6 +86,7 @@ public interface StudyApi {
         public const val ACKNOWLEDGMENTS_PATH: String = "/acknowledgments"
         public const val UPLOAD_STATUS_PATH: String = "/upload-status"
         public const val DIAGNOSTICS_PATH: String = "/diagnostics"
+        public const val QUARANTINED_PATH: String = "/quarantined"
 
         public const val AUDIO_ACTIVITY_PATH: String = "/audio-activity"
         public const val AUDIO_CONTENT_PATH: String = "/audio-content"
@@ -324,6 +325,10 @@ public interface StudyApi {
         @Query("cursor") cursor: String? = null,
         @Query("limit") limit: Int = 50,
     ): AndroidDiagnosticsPage
+
+    /** Every Android device of the study that set rows aside, with the count, reason and latest report of each. */
+    @GET(BASE + STUDY_ID_PATH + PARTICIPANTS_PATH + ANDROID_PATH + DIAGNOSTICS_PATH + QUARANTINED_PATH)
+    public fun getAndroidQuarantinedRows(@Path(STUDY_ID) studyId: UUID): AndroidQuarantineSummary
 
     /**
      * Retrieve data of specified type associated with a set of participants in a study, bounded by a lower and upper offset datetime.
