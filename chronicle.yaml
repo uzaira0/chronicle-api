@@ -783,7 +783,15 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: |
+            The invitation does not admit this attempt. With code ENROLLMENT_CODE_ALREADY_USED,
+            another enrollment attempt already used this invitation code: the participant needs a
+            new invitation. Without a code, the invitation credential is missing, invalid, revoked
+            or expired.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -5912,7 +5920,7 @@ components:
         code:
           type: string
           description: Machine-readable refusal the client acts on, for example UPLOAD_ROW_REJECTED (a 400 caused by
-            a row's own content), ENROLLMENT_CANCELLED or ENROLLMENT_STUDY_CHANGED.
+            a row's own content), ENROLLMENT_CANCELLED, ENROLLMENT_CODE_ALREADY_USED or ENROLLMENT_STUDY_CHANGED.
         blockingParticipantIds:
           type: array
           items:
