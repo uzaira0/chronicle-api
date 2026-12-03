@@ -701,6 +701,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: The study-controlled disclosure and exact collection revision to review.
           content:
             application/json:
@@ -783,6 +786,9 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '401':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: |
             The invitation does not admit this attempt. With code ENROLLMENT_CODE_ALREADY_USED,
             another enrollment attempt already used this invitation code: the participant needs a
@@ -795,6 +801,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: |
             The study the participant reviewed changed before the attempt bound (code
             ENROLLMENT_STUDY_CHANGED). The invitation stays live; opening it again shows the
@@ -804,6 +813,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '410':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: |
             A cancel (dashboard or phone) ended this enrollment attempt (code
             ENROLLMENT_CANCELLED). The participant is not withdrawn; a new invitation enrolls.
@@ -812,6 +824,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: |
             Enrollment response for this app-instance enrollment event. On servers
             that issue per-device API keys (the BCM server) `apiKey` is populated
@@ -883,12 +898,18 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '410':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: The key is unknown or the attempt was never bound; the refusal is final.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
         '202':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: |
             Withdrawal accepted. Participation is marked NOT_ENROLLED and the device
             API key is revoked. Data collected before withdrawal stays available by
@@ -929,6 +950,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '410':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: The pending enrollment was cancelled; request a new invitation.
           content:
             application/json:
@@ -937,6 +961,8 @@ paths:
         '200':
           description: OK
           headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
             X-Chronicle-Screen-Time-Capture-Sequence:
               description: Present for an active bound device when the server supports Screen Time capture sequences.
               schema:
@@ -986,6 +1012,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
 
   /chronicle/v4/study/{studyId}/participant/{participantId}/android:
@@ -1028,6 +1057,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Accepted and deliberately discarded client event IDs
           content:
             application/json:
@@ -1070,6 +1102,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of records uploaded
           content:
             application/json:
@@ -1114,6 +1149,9 @@ paths:
         '400':
           $ref: '#/components/responses/ExactReceiptBadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Accepted and deliberately discarded sample IDs
           content:
             application/json:
@@ -1160,6 +1198,9 @@ paths:
         '400':
           $ref: '#/components/responses/ExactReceiptBadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Accepted and deliberately discarded sample IDs
           content:
             application/json:
@@ -1213,6 +1254,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1266,6 +1310,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1319,6 +1366,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1371,6 +1421,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1423,6 +1476,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1475,6 +1531,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1527,6 +1586,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of records uploaded
           content:
             application/json:
@@ -1579,6 +1641,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1632,6 +1697,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -1684,6 +1752,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of snapshots uploaded
           content:
             application/json:
@@ -1746,6 +1817,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Stored (accepted) and refused (discarded) diagnostic event IDs
           content:
             application/json:
@@ -1786,6 +1860,8 @@ paths:
             Number of records uploaded. The `X-Chronicle-Screen-Time-Schema` header names the highest record schema
             this server stores; a reply without it comes from a server that stores record schema 1 only.
           headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
             X-Chronicle-Screen-Time-Receipt:
               description: The count covers every record committed by this batch or accepted as a retry.
               schema:
@@ -1848,6 +1924,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
 
   /chronicle/v4/study/{studyId}/participant/{participantId}/ios/battery:
@@ -1898,6 +1977,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of samples uploaded
           content:
             application/json:
@@ -1952,6 +2034,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of events uploaded
           content:
             application/json:
@@ -2007,6 +2092,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: Number of records uploaded
           content:
             application/json:
@@ -2073,6 +2161,8 @@ paths:
         '200':
           description: The study setting
           headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
             ETag:
               description: The study's current settings revision, quoted (e.g. `"7"`).
               schema:
@@ -2118,6 +2208,8 @@ paths:
         '200':
           description: OK
           headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
             ETag:
               description: The study's settings revision after this write, quoted (e.g. `"8"`).
               schema:
@@ -2127,6 +2219,8 @@ paths:
             The `If-Match` revision no longer matches; another client changed the study's
             settings. The body carries the current revision and settings.
           headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
             ETag:
               description: The study's current settings revision, quoted.
               schema:
@@ -4878,6 +4972,9 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
           content:
             application/json:
@@ -5630,6 +5727,9 @@ paths:
         '503':
           $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
           content:
             application/json:
@@ -5667,6 +5767,9 @@ paths:
         '503':
           $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
           content:
             application/json:
@@ -5698,6 +5801,9 @@ paths:
         '503':
           $ref: '#/components/responses/CollectionClockUnavailable'
         '200':
+          headers:
+            X-Chronicle-Server-Release:
+              $ref: '#/components/headers/ServerRelease'
           description: OK
           content:
             application/json:
@@ -5724,6 +5830,9 @@ paths:
 components:
   responses:
     BadRequest:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: Invalid request parameters, headers or body. Malformed URI encodings may be rejected by the HTTP container before servlet dispatch.
       content:
         application/json:
@@ -5734,6 +5843,9 @@ components:
             type: string
 
     ExactReceiptBadRequest:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: >-
         Invalid request parameters, headers or body; or a batch the stored rows do not confirm. Then nothing was
         committed, `code` is UPLOAD_ROW_REJECTED and `rejectedRows` names the rows it was refused for; resend the
@@ -5747,6 +5859,9 @@ components:
             type: string
 
     Unauthorized:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: Authentication is missing, invalid or expired.
       content:
         application/json:
@@ -5754,6 +5869,9 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     Forbidden:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: The caller is not permitted to access this resource.
       content:
         application/json:
@@ -5761,6 +5879,9 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     NotFound:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: The requested resource does not exist or is unavailable.
       content:
         application/json:
@@ -5768,6 +5889,9 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     NotAcceptable:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: The requested response media type is not supported.
       content:
         application/json:
@@ -5775,6 +5899,9 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     Conflict:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: The request conflicts with the current resource state.
       content:
         application/json:
@@ -5784,6 +5911,8 @@ components:
     TooManyRequests:
       description: The request exceeded a rate limit; retry after the indicated delay.
       headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
         Retry-After:
           description: Seconds until another request may be attempted.
           schema:
@@ -5795,6 +5924,9 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     CollectionClockUnavailable:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: >-
         The service cannot verify collection timing. Retain unsent records and retry after clocks agree
         and any disputed collection boundary has been reviewed.
@@ -5804,11 +5936,27 @@ components:
             $ref: '#/components/schemas/ApiError'
 
     StudyDisclosureConflict:
+      headers:
+        X-Chronicle-Server-Release:
+          $ref: '#/components/headers/ServerRelease'
       description: Settings changes conflict with active enrollment disclosure; pending attempts identify participants who can finish enrollment or have it cancelled.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/StudyDisclosureConflictError'
+
+  headers:
+    ServerRelease:
+      description: >-
+        The release this server was bundled for: the self-host release's RELEASE_VERSION, which the release writes
+        into docker-compose.yml. The backend sends it on every response. It is absent, never empty, when the
+        deployment names no release. A phone sends the rows a server refused by name (UPLOAD_ROW_REJECTED) once more
+        the first time it sees a release it has not seen.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+        pattern: '^[!-~]+$'
 
   parameters:
     idempotencyKey:
