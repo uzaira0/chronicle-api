@@ -1,7 +1,10 @@
 package com.openlattice.chronicle.models
 
-import com.openlattice.chronicle.collection.AndroidDataCollectionSetting
-import com.openlattice.chronicle.collection.CollectionDefaults
+import com.openlattice.chronicle.collection.AndroidCollectionSettings
+import com.openlattice.chronicle.collection.CollectionPlatform
+import com.openlattice.chronicle.collection.CollectionSettings
+import com.openlattice.chronicle.collection.IosCollectionSettings
+import com.openlattice.chronicle.util.RetrofitBuilders.mapper
 import com.openlattice.chronicle.study.EnrollmentManifest
 import com.openlattice.chronicle.study.EnrollmentPreviewResponse
 import com.openlattice.chronicle.study.StudyParticipantPolicy
@@ -37,6 +40,7 @@ class EnrollmentManifestTest {
         issuedAt: OffsetDateTime = now,
         expiresAt: OffsetDateTime = now.plusMinutes(10),
         settingsVersion: Int = 3,
+        platform: CollectionPlatform = CollectionPlatform.android,
     ) = EnrollmentManifest(
         serverOrigin = serverOrigin,
         studyId = UUID.fromString("00000000-0000-0000-0000-000000000001"),
@@ -44,10 +48,7 @@ class EnrollmentManifestTest {
         studyTitle = "Example Study",
         studyDescription = "A study of daily routines.",
         participantPolicy = policy(),
-        collectionSettings = AndroidDataCollectionSetting(
-            modules = CollectionDefaults.androidDataCollectionSetting().modules,
-            settingsVersion = 3,
-        ),
+        collectionSettings = CollectionSettings.defaults().copy(settingsVersion = 3).projection(platform),
         settingsVersion = settingsVersion,
         issuedAt = issuedAt,
         expiresAt = expiresAt,
@@ -61,6 +62,22 @@ class EnrollmentManifestTest {
         assertEquals("consent-1", manifest.participantPolicy.version)
         assertEquals(3, manifest.settingsVersion)
         assertEquals(3, manifest.collectionSettings.settingsVersion)
+    }
+
+    /** Each device's manifest carries only its own platform's sources, and reads back as that projection. */
+    @Test
+    fun `manifest carries the enrolling platform's projection`() {
+        listOf(CollectionPlatform.android to AndroidCollectionSettings::class.java,
+            CollectionPlatform.ios to IosCollectionSettings::class.java).forEach { (platform, projection) ->
+            val manifest = manifest(platform = platform)
+            assertEquals(2, manifest.schemaVersion)
+            val text = mapper.writeValueAsString(manifest)
+            val other = if (platform == CollectionPlatform.android) "\"ios_" else "\"android_"
+            assertEquals(text, false, text.contains(other))
+            val restored = mapper.readValue(text, EnrollmentManifest::class.java)
+            assertEquals(manifest, restored)
+            assertEquals(projection, restored.collectionSettings.javaClass)
+        }
     }
 
     @Test

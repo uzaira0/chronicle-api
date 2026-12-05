@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.enums
 
+import com.openlattice.chronicle.collection.CollectionSource
 import com.openlattice.chronicle.study.ParticipantDataType
 import com.openlattice.chronicle.study.StudyFeature
 import com.openlattice.chronicle.study.StudyLifecycleStatus
@@ -51,42 +52,28 @@ class StudyEnumsTest {
         } catch (expected: IllegalArgumentException) { /* expected */ }
     }
 
-    // ===== ParticipantDataType (17 values) =====
-    @Test fun testParticipantDataTypeCount() { assertEquals(17, ParticipantDataType.values().size) }
-    @Test fun testParticipantDataTypeUsageEvents() { assertEquals("UsageEvents", ParticipantDataType.UsageEvents.name) }
-    @Test fun testParticipantDataTypeAppUsageSurvey() { assertEquals("AppUsageSurvey", ParticipantDataType.AppUsageSurvey.name) }
-    @Test fun testParticipantDataTypeIOSScreenTime() { assertEquals("IOSScreenTime", ParticipantDataType.IOSScreenTime.name) }
-    @Test fun testParticipantDataTypeAndroidSensor() { assertEquals("AndroidSensor", ParticipantDataType.AndroidSensor.name) }
-    @Test fun testParticipantDataTypeOrdinalUsageEvents() { assertEquals(0, ParticipantDataType.UsageEvents.ordinal) }
-    @Test fun testParticipantDataTypeOrdinalAppUsageSurvey() { assertEquals(1, ParticipantDataType.AppUsageSurvey.ordinal) }
-    @Test fun testParticipantDataTypeOrdinalIOSScreenTime() { assertEquals(2, ParticipantDataType.IOSScreenTime.ordinal) }
-    @Test fun testParticipantDataTypeOrdinalAndroidSensor() { assertEquals(3, ParticipantDataType.AndroidSensor.ordinal) }
-    @Test fun testParticipantDataTypeAndroidCollectionExports() {
-        assertEquals(
-            listOf(
-                "SensorAvailability",
-                "BatteryTelemetry",
-                "InteractionEvents",
-                "AudioActivity",
-                "AudioContent",
-                "NotificationActivity",
-                "SleepEvents",
-                "ActivityRecognition",
-                "HealthMetrics",
-                "ConnectivityState",
-                "AppNetworkUsage",
-                "DeviceSettings",
-                "UploadDiagnostics",
-            ),
-            ParticipantDataType.values().drop(4).map(ParticipantDataType::name),
-        )
+    // ===== ParticipantDataType: one export type per row-producing collection source, then the app usage survey =====
+    @Test fun testParticipantDataTypeFollowsTheSourceCatalog() {
+        val exporting = CollectionSource.entries.mapNotNull { it.exportType }
+        assertEquals(exporting + ParticipantDataType.AppUsageSurvey, ParticipantDataType.entries)
+        ParticipantDataType.entries.filter { it.sourceId != null }.forEach { type ->
+            val expected = type.sourceId!!.split('_').joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) }
+            assertEquals(expected, type.name)
+        }
+        assertEquals(null, ParticipantDataType.AppUsageSurvey.sourceId)
+    }
+    @Test fun testParticipantDataTypeNames() {
+        assertEquals("AndroidUsageEvents", ParticipantDataType.AndroidUsageEvents.name)
+        assertEquals("AndroidUploadDiagnostics", ParticipantDataType.AndroidUploadDiagnostics.name)
+        assertEquals("IosScreenTime", ParticipantDataType.IosScreenTime.name)
+        assertEquals("AndroidSensorAccelerometer", ParticipantDataType.AndroidSensorAccelerometer.name)
     }
     @Test fun testParticipantDataTypeValueOfUsageEvents() {
-        assertEquals(ParticipantDataType.UsageEvents, ParticipantDataType.valueOf("UsageEvents"))
+        assertEquals(ParticipantDataType.AndroidUsageEvents, ParticipantDataType.valueOf("AndroidUsageEvents"))
     }
     @Test fun testParticipantDataTypeValueOfInvalid() {
         try {
-            ParticipantDataType.valueOf("INVALID"); fail("Expected IllegalArgumentException")
+            ParticipantDataType.valueOf("UsageEvents"); fail("Expected IllegalArgumentException")
         } catch (expected: IllegalArgumentException) { /* expected */ }
     }
 

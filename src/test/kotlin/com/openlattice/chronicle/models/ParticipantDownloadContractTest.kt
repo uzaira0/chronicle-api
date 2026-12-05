@@ -40,7 +40,7 @@ class ParticipantDownloadContractTest {
         val start = OffsetDateTime.parse("2026-09-05T00:00:00-04:00")
         val end = OffsetDateTime.parse("2026-09-06T01:00:00-03:00")
         val rows = api(studyId, start, end)
-            .getParticipantsData(studyId, ParticipantDataType.UploadDiagnostics, linkedSetOf("p1", "p2"), start, end)
+            .getParticipantsData(studyId, ParticipantDataType.AndroidUploadDiagnostics, linkedSetOf("p1", "p2"), start, end)
         assertEquals("opaque-id", rows.single()["event_id"])
     }
 
@@ -48,7 +48,7 @@ class ParticipantDownloadContractTest {
     fun `Retrofit omits an open bound`() {
         val studyId = UUID.randomUUID()
         val rows = api(studyId, null, null)
-            .getParticipantsData(studyId, ParticipantDataType.UploadDiagnostics, linkedSetOf("p1", "p2"))
+            .getParticipantsData(studyId, ParticipantDataType.AndroidUploadDiagnostics, linkedSetOf("p1", "p2"))
         assertEquals("opaque-id", rows.single()["event_id"])
     }
 

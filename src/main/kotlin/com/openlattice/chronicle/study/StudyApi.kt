@@ -9,10 +9,21 @@ import com.openlattice.chronicle.android.UploadReceipt
 import com.openlattice.chronicle.android.AndroidSensorSample
 import com.openlattice.chronicle.android.ChronicleData
 import com.openlattice.chronicle.base.OK
+import com.openlattice.chronicle.collection.AndroidCollectionAcknowledgment
+import com.openlattice.chronicle.collection.AndroidCollectionSettings
+import com.openlattice.chronicle.collection.CollectionPlatform
 import com.openlattice.chronicle.collection.AndroidInteractionEvent
 import com.openlattice.chronicle.collection.BatterySample
-import com.openlattice.chronicle.collection.CollectionAcknowledgment
 import com.openlattice.chronicle.collection.CollectionAcknowledgmentEntry
+import com.openlattice.chronicle.collection.IosBatteryEvent
+import com.openlattice.chronicle.collection.IosCollectionAcknowledgment
+import com.openlattice.chronicle.collection.IosCollectionSettings
+import com.openlattice.chronicle.collection.IosMotionActivitySample
+import com.openlattice.chronicle.collection.IosNetworkPathEvent
+import com.openlattice.chronicle.collection.IosPedometerBin
+import com.openlattice.chronicle.collection.IosScreenStateEvent
+import com.openlattice.chronicle.collection.IosSoundClassificationWindow
+import com.openlattice.chronicle.collection.IosUserIdentificationPrompt
 import com.openlattice.chronicle.data.ParticipationStatus
 import com.openlattice.chronicle.participants.Participant
 import com.openlattice.chronicle.participants.ParticipantStats
@@ -54,6 +65,7 @@ public interface StudyApi {
         public const val FILE_NAME: String = "fileName"
         public const val PARTICIPATION_STATUS: String = "participationStatus"
         public const val SETTING_TYPE: String = "settingType"
+        public const val PLATFORM: String = "platform"
 
         public const val VERIFY_PATH: String = "/verify"
         public const val DATA_PATH: String = "/data"
@@ -100,6 +112,17 @@ public interface StudyApi {
         public const val UPLOAD_DIAGNOSTICS_PATH: String = "/upload-diagnostics"
         public const val SCREEN_TIME_PATH: String = "/screen-time"
 
+        /** `settings/collection/{android|ios}`: one platform's projection of the DataCollection setting. */
+        public const val COLLECTION_PATH: String = "/collection"
+
+        // iOS source upload routes, one per IosCollectionSource (`ios/battery` reuses BATTERY_PATH).
+        public const val SCREEN_STATE_PATH: String = "/screen-state"
+        public const val MOTION_ACTIVITY_PATH: String = "/motion-activity"
+        public const val PEDOMETER_PATH: String = "/pedometer"
+        public const val NETWORK_PATH_PATH: String = "/network-path"
+        public const val SOUND_CLASSIFICATION_PATH: String = "/sound-classification"
+        public const val USER_IDENTIFICATION_PATH: String = "/user-identification"
+
         /** Static platform resources shared by routing and privacy-safe path shaping. */
         public val PLATFORM_DATA_PATHS: Set<String> = setOf(
             AVAILABILITY_PATH, DATA_PATH, SENSORS_PATH,
@@ -109,7 +132,8 @@ public interface StudyApi {
             NOTIFICATION_ACTIVITY_PATH, SLEEP_PATH, ACTIVITY_RECOGNITION_PATH,
             HEALTH_CONNECT_PATH, CONNECTIVITY_STATE_PATH, APP_NETWORK_USAGE_PATH,
             DEVICE_SETTINGS_PATH, UPLOAD_DIAGNOSTICS_PATH,
-            SCREEN_TIME_PATH,
+            SCREEN_TIME_PATH, SCREEN_STATE_PATH, MOTION_ACTIVITY_PATH, PEDOMETER_PATH, NETWORK_PATH_PATH,
+            SOUND_CLASSIFICATION_PATH, USER_IDENTIFICATION_PATH,
         )
     }
 
@@ -235,11 +259,27 @@ public interface StudyApi {
         @Path(STUDY_ID) studyId: UUID,
     ): Map<StudySettingType, StudySetting>
 
+    /** Researcher read of one setting type; needs read access to the study for every type, DataCollection included. */
     @GET(BASE + STUDY_ID_PATH + SETTINGS_PATH + SETTING_TYPE_PATH)
     public fun getStudySetting(
         @Path(STUDY_ID) studyId: UUID,
         @Path(SETTING_TYPE) settingsKey: StudySettingType,
     ): StudySetting
+
+    /**
+     * What an Android device reads: every active Android source with its effective setting. Readable without a
+     * credential, like the shared DataCollection read it replaces. The ETag header carries the settings revision.
+     */
+    @GET(BASE + STUDY_ID_PATH + SETTINGS_PATH + COLLECTION_PATH + ANDROID_PATH)
+    public fun getAndroidCollectionSettings(
+        @Path(STUDY_ID) studyId: UUID,
+    ): AndroidCollectionSettings
+
+    /** What an iPhone reads: every active iOS source with its effective setting. */
+    @GET(BASE + STUDY_ID_PATH + SETTINGS_PATH + COLLECTION_PATH + IOS_PATH)
+    public fun getIosCollectionSettings(
+        @Path(STUDY_ID) studyId: UUID,
+    ): IosCollectionSettings
 
     /**
      * Retrieves app-device instances in a study, grouped by participant ID.
@@ -412,11 +452,13 @@ public interface StudyApi {
         @Query("offset") offset: Int = 0
     ): List<CollectionAcknowledgmentEntry>
 
+    /** The manifest carries the collection projection of [platform], the enrolling device's platform. */
     @GET(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + ENROLLMENT_PREVIEW_PATH)
     public fun getEnrollmentPreviewV4(
         @Path(STUDY_ID) studyId: UUID,
         @Path(PARTICIPANT_ID) participantId: String,
         @Header(ChronicleHeaders.ENROLLMENT_CODE_HEADER) enrollmentCode: String,
+        @Query(PLATFORM) platform: CollectionPlatform,
     ): EnrollmentPreviewResponse
 
     // Every parameter is a separately authenticated part of the stable enrollment wire contract.
@@ -442,14 +484,6 @@ public interface StudyApi {
         @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
         @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
     ): UploadReceipt
-
-    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + ANDROID_PATH + SENSORS_PATH)
-    public fun uploadAndroidSensorDataV4(
-        @Path(STUDY_ID) studyId: UUID,
-        @Path(PARTICIPANT_ID) participantId: String,
-        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
-        @Body data: List<AndroidSensorSample>,
-    ): Int
 
     @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + ANDROID_PATH + SENSORS_PATH + RECEIPT_PATH)
     public fun uploadAndroidSensorDataReceiptV4(
@@ -480,26 +514,100 @@ public interface StudyApi {
     ): Int
 
     /**
-     * Records a participant's on-device acknowledgment of one or more newly-enabled
-     * collection modules, the device-side close of the consent loop. A module enabled by a researcher
-     * stays in `PENDING_ACK` (not collecting) until the participant acknowledges it
-     * on-device, at which point the app calls this endpoint.
+     * Records an Android participant's consent decision snapshot, the device-side close of the consent loop. A source
+     * enabled by a researcher stays in `PENDING_ACK` (not collecting) until the participant decides on-device, at
+     * which point the app calls this endpoint.
      *
-     * This endpoint has no v3 counterpart. Auth (`X-Api-Key`) and random device id
-     * (`X-Chronicle-Random-Device-Id`) ride the standard v4 android headers. The server
-     * stamps its own authoritative receipt time when persisting; the body's
-     * [CollectionAcknowledgment.acknowledgedAt] is advisory only.
-     *
-     * @param studyId The id of the study.
-     * @param participantId The id of the participant.
-     * @param sourceRandomDeviceId The random device id (via header).
-     * @param acknowledgment The modules being acknowledged plus device metadata.
+     * Auth (`X-Api-Key`) and random device id (`X-Chronicle-Random-Device-Id`) ride the standard v4 headers. The
+     * server stamps its own receipt time; [AndroidCollectionAcknowledgment.acknowledgedAt] is advisory only.
      */
     @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + ANDROID_PATH + COLLECTION_ACK_PATH)
     public fun reportCollectionAcknowledgmentV4(
         @Path(STUDY_ID) studyId: UUID,
         @Path(PARTICIPANT_ID) participantId: String,
         @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
-        @Body acknowledgment: CollectionAcknowledgment,
+        @Body acknowledgment: AndroidCollectionAcknowledgment,
     ): OK
+
+    /** The iOS consent decision snapshot; same semantics as [reportCollectionAcknowledgmentV4]. */
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + COLLECTION_ACK_PATH)
+    public fun reportCollectionAcknowledgmentIosV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body acknowledgment: IosCollectionAcknowledgment,
+    ): OK
+
+    // One upload per iOS source: each path accepts only its source's record, and the server checks consent for that
+    // source alone at the revision and decision the headers cite.
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + SCREEN_STATE_PATH)
+    public fun uploadIosScreenStateV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosScreenStateEvent>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + MOTION_ACTIVITY_PATH)
+    public fun uploadIosMotionActivityV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosMotionActivitySample>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + PEDOMETER_PATH)
+    public fun uploadIosPedometerV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosPedometerBin>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + BATTERY_PATH)
+    public fun uploadIosBatteryV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosBatteryEvent>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + NETWORK_PATH_PATH)
+    public fun uploadIosNetworkPathV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosNetworkPathEvent>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + SOUND_CLASSIFICATION_PATH)
+    public fun uploadIosSoundClassificationV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosSoundClassificationWindow>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
+
+    @POST(V4_BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + IOS_PATH + USER_IDENTIFICATION_PATH)
+    public fun uploadIosUserIdentificationV4(
+        @Path(STUDY_ID) studyId: UUID,
+        @Path(PARTICIPANT_ID) participantId: String,
+        @Header(ChronicleHeaders.RANDOM_DEVICE_ID_HEADER) sourceRandomDeviceId: String,
+        @Body data: List<IosUserIdentificationPrompt>,
+        @Header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER) settingsVersion: Int? = null,
+        @Header(CollectionUploadEvidence.DECISION_SEQ_HEADER) decisionSeq: Long? = null,
+    ): UploadReceipt
 }

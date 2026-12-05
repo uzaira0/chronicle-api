@@ -1,6 +1,6 @@
 package com.openlattice.chronicle.study
 
-import com.openlattice.chronicle.collection.AndroidDataCollectionSetting
+import com.openlattice.chronicle.collection.PlatformCollectionSettings
 import java.net.URI
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -14,7 +14,8 @@ public data class EnrollmentManifest(
     val studyTitle: String,
     val studyDescription: String,
     val participantPolicy: StudyParticipantPolicy,
-    val collectionSettings: AndroidDataCollectionSetting,
+    /** The collection projection of the enrolling device's platform (the preview's `platform` query parameter). */
+    val collectionSettings: PlatformCollectionSettings,
     val settingsVersion: Int,
     val issuedAt: OffsetDateTime,
     val expiresAt: OffsetDateTime,
@@ -33,7 +34,8 @@ public data class EnrollmentManifest(
     }
 
     public companion object {
-        public const val CURRENT_SCHEMA_VERSION: Int = 1
+        /** 2: collectionSettings is one platform's projection ([PlatformCollectionSettings]). */
+        public const val CURRENT_SCHEMA_VERSION: Int = 2
 
         private fun requireRootHttpsOrigin(value: String) {
             val uri = runCatching { URI(value) }.getOrNull()

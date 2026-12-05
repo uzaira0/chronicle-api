@@ -8,7 +8,9 @@ import com.openlattice.chronicle.android.ChronicleData
 import com.openlattice.chronicle.android.AndroidSensorSample
 import com.openlattice.chronicle.android.AndroidSensorType
 import com.openlattice.chronicle.android.UploadReceipt
+import com.openlattice.chronicle.collection.CollectionSettings
 import com.openlattice.chronicle.collection.CollectionUploadEvidence
+import com.openlattice.chronicle.collection.IosCollectionSource
 import com.openlattice.chronicle.study.StudyApi
 import com.openlattice.chronicle.util.RetrofitBuilders.mapper
 import okhttp3.MediaType.Companion.toMediaType
@@ -62,9 +64,6 @@ class AndroidCoreApiContractTest {
             Triple("", mapper.writeValueAsString(usageData), { api: StudyApi ->
                 api.uploadAndroidUsageEventDataV4(studyId, participantId, randomDeviceId, usageData)
             }),
-            Triple("/sensors", emptyBatch, { api: StudyApi ->
-                api.uploadAndroidSensorDataV4(studyId, participantId, randomDeviceId, emptyList())
-            }),
             Triple("/battery", emptyBatch, { api: StudyApi ->
                 api.uploadBatteryTelemetryV4(studyId, participantId, randomDeviceId, emptyList())
             }),
@@ -91,12 +90,14 @@ class AndroidCoreApiContractTest {
     }
 
     @Test
-    fun `v4 publishes the three core Android upload routes`() {
+    fun `v4 publishes the core Android upload routes`() {
+        assertFalse("the receipt route is the one sensor upload",
+            specification.contains("  /chronicle/v4/study/{studyId}/participant/{participantId}/android/sensors:\n"))
         listOf(
             "/chronicle/v4/study/{studyId}/participant/{participantId}/android:" to
                 "uploadAndroidUsageEventDataV4",
-            "/chronicle/v4/study/{studyId}/participant/{participantId}/android/sensors:" to
-                "uploadAndroidSensorDataV4",
+            "/chronicle/v4/study/{studyId}/participant/{participantId}/android/sensors/receipt:" to
+                "uploadAndroidSensorDataReceiptV4",
             "/chronicle/v4/study/{studyId}/participant/{participantId}/android/battery:" to
                 "uploadBatteryTelemetryV4",
         ).forEach { (path, operationId) ->
@@ -125,16 +126,70 @@ class AndroidCoreApiContractTest {
     }
 
     @Test
-    fun `collection acknowledgment publishes unavailable sensor modules`() {
-        val acknowledgmentSchema = specification.substringAfter("    CollectionAcknowledgment:")
-            .substringBefore("    CollectionAcknowledgmentEntry:")
-        val acknowledgmentOperation = specification
-            .substringAfter("  /chronicle/v4/study/{studyId}/participant/{participantId}/android/collection-ack:")
-            .substringBefore("\n  /chronicle/")
+    fun `each platform acknowledges its own sources`() {
+        listOf("android" to "AndroidCollectionAcknowledgment", "ios" to "IosCollectionAcknowledgment").forEach { (platform, schema) ->
+            val acknowledgmentSchema = specification.substringAfter("    $schema:").substringBefore("\n\n")
+            val acknowledgmentOperation = specification
+                .substringAfter("  /chronicle/v4/study/{studyId}/participant/{participantId}/$platform/collection-ack:")
+                .substringBefore("\n  /chronicle/")
+            assertTrue(acknowledgmentSchema.contains("unavailableSources:"))
+            assertTrue(acknowledgmentSchema.contains("\$ref: '#/components/schemas/${schema.removeSuffix("Acknowledgment")}Source'"))
+            assertTrue(acknowledgmentOperation.contains("\$ref: '#/components/schemas/$schema'"))
+            assertTrue(acknowledgmentOperation.contains("#/components/parameters/mobileApiKeyHeader"))
+        }
+    }
 
-        assertTrue(acknowledgmentSchema.contains("unavailableModules:"))
-        assertTrue(acknowledgmentSchema.contains("Non-sensor modules are invalid here"))
-        assertTrue(acknowledgmentOperation.contains("#/components/parameters/chronicleRandomDeviceIdHeader"))
-        assertTrue(acknowledgmentOperation.contains("#/components/parameters/mobileApiKeyHeader"))
+    @Test
+    fun `each device reads only its platform's collection projection`() {
+        val studyId = UUID.randomUUID()
+        val settings = CollectionSettings.defaults()
+        listOf(
+            Triple("android", settings.androidProjection()) { api: StudyApi -> api.getAndroidCollectionSettings(studyId) },
+            Triple("ios", settings.iosProjection()) { api: StudyApi -> api.getIosCollectionSettings(studyId) },
+        ).forEach { (platform, projection, read) ->
+            val api = createRetrofitAdapter(createHttpClient({ chain ->
+                val request = chain.request()
+                assertEquals("GET", request.method)
+                assertEquals("/chronicle/v3/study/$studyId/settings/collection/$platform", request.url.encodedPath)
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .header("Content-Type", JSON_MIME_TYPE)
+                    .body(mapper.writeValueAsString(projection).toResponseBody(JSON_MIME_TYPE.toMediaType())).build()
+            })).create(StudyApi::class.java)
+            assertEquals(projection, read(api))
+            val operation = specification.substringAfter("  /chronicle/v3/study/{studyId}/settings/collection/$platform:")
+                .substringBefore("\n  /chronicle/")
+            assertTrue(operation.contains("\$ref: '#/components/schemas/${projection.javaClass.simpleName}'"))
+        }
+    }
+
+    @Test
+    fun `each iOS source uploads to its own route with capture evidence`() {
+        val studyId = UUID.randomUUID()
+        val receipt = UploadReceipt(emptySet(), emptySet(), 4)
+        val uploads = listOf<Pair<String, (StudyApi) -> UploadReceipt>>(
+            "/screen-state" to { api -> api.uploadIosScreenStateV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/motion-activity" to { api -> api.uploadIosMotionActivityV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/pedometer" to { api -> api.uploadIosPedometerV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/battery" to { api -> api.uploadIosBatteryV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/network-path" to { api -> api.uploadIosNetworkPathV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/sound-classification" to { api -> api.uploadIosSoundClassificationV4(studyId, "p", "device", emptyList(), 4, 9) },
+            "/user-identification" to { api -> api.uploadIosUserIdentificationV4(studyId, "p", "device", emptyList(), 4, 9) },
+        )
+        val routed = IosCollectionSource.activeSources.mapNotNull { it.uploadPath }
+            .filterNot { it.endsWith("/screen-time") }.map { it.substringAfterLast("/ios") }.toSet()
+        assertEquals("one Retrofit method per iOS source route", routed, uploads.map { it.first }.toSet())
+        uploads.forEach { (suffix, upload) ->
+            val api = createRetrofitAdapter(createHttpClient({ chain ->
+                val request = chain.request()
+                assertEquals("/chronicle/v4/study/$studyId/participant/p/ios$suffix", request.url.encodedPath)
+                assertEquals("device", request.header("X-Chronicle-Random-Device-Id"))
+                assertEquals("4", request.header(CollectionUploadEvidence.SETTINGS_VERSION_HEADER))
+                assertEquals("9", request.header(CollectionUploadEvidence.DECISION_SEQ_HEADER))
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .header("Content-Type", JSON_MIME_TYPE)
+                    .body(mapper.writeValueAsString(receipt).toResponseBody(JSON_MIME_TYPE.toMediaType())).build()
+            })).create(StudyApi::class.java)
+            assertEquals(receipt, upload(api))
+        }
     }
 }
