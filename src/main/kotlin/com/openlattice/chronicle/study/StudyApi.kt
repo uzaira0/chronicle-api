@@ -371,11 +371,11 @@ public interface StudyApi {
     public fun getAndroidQuarantinedRows(@Path(STUDY_ID) studyId: UUID): AndroidQuarantineSummary
 
     /**
-     * Retrieve data of specified type associated with a set of participants in a study, bounded by a lower and upper offset datetime.
-     * The interpretation of the date range depends on the context in which this endpoint is invoked.
-     * @param studyId studyId
-     * @param dataType the [ParticipantDataType] to read
-     * @param participantIds ids of participants
+     * Retrieve a study's participant data within an optional date range, interpreted according to the download type.
+     * [ParticipantDataType.AndroidUsageEvents] includes the full usage table in scope, including lifecycle rows.
+     * [ParticipantDataType.AndroidSensor] includes all sensors by default. The HTTP endpoint accepts repeated
+     * `sensorTypes` query parameters to select sensors.
+     * @param participantIds participants whose rows to read
      * @param startDateTime inclusive lower bound; null starts at the earliest retained row
      * @param endDateTime exclusive upper bound; null runs to the latest retained row
      */

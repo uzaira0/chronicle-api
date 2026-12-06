@@ -52,21 +52,16 @@ class StudyEnumsTest {
         } catch (expected: IllegalArgumentException) { /* expected */ }
     }
 
-    // ===== ParticipantDataType: one export type per row-producing collection source, then the app usage survey =====
+    // ===== ParticipantDataType: one download per collection table, then the app usage survey =====
     @Test fun testParticipantDataTypeFollowsTheSourceCatalog() {
-        val exporting = CollectionSource.entries.mapNotNull { it.exportType }
+        val exporting = CollectionSource.entries.mapNotNull { it.exportType }.distinct()
         assertEquals(exporting + ParticipantDataType.AppUsageSurvey, ParticipantDataType.entries)
-        ParticipantDataType.entries.filter { it.sourceId != null }.forEach { type ->
-            val expected = type.sourceId!!.split('_').joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) }
-            assertEquals(expected, type.name)
-        }
-        assertEquals(null, ParticipantDataType.AppUsageSurvey.sourceId)
     }
     @Test fun testParticipantDataTypeNames() {
         assertEquals("AndroidUsageEvents", ParticipantDataType.AndroidUsageEvents.name)
         assertEquals("AndroidUploadDiagnostics", ParticipantDataType.AndroidUploadDiagnostics.name)
         assertEquals("IosScreenTime", ParticipantDataType.IosScreenTime.name)
-        assertEquals("AndroidSensorAccelerometer", ParticipantDataType.AndroidSensorAccelerometer.name)
+        assertEquals("AndroidSensor", ParticipantDataType.AndroidSensor.name)
     }
     @Test fun testParticipantDataTypeValueOfUsageEvents() {
         assertEquals(ParticipantDataType.AndroidUsageEvents, ParticipantDataType.valueOf("AndroidUsageEvents"))
