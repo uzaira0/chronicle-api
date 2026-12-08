@@ -29,6 +29,7 @@ public interface ApiKeyApi {
         @Path(StudyApi.STUDY_ID) studyId: UUID,
         @Query("limit") limit: Int = 100,
         @Query("offset") offset: Int = 0,
+        @Query(StudyApi.PARTICIPANT_ID) participantId: String? = null,
     ): List<ApiKeyInfo>
 
     @DELETE(StudyApi.BASE + StudyApi.STUDY_ID_PATH + API_KEYS_PATH + KEY_ID_PATH)

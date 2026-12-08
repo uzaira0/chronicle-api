@@ -60,8 +60,10 @@ class ParticipantDownloadContractTest {
         val operation = path["get"]!! as Map<*, *>
         val parameters = (operation["parameters"]!! as List<*>).map { it as Map<*, *> }
             .filter { it["in"] == "query" }.associateBy { it["name"] }
-        assertEquals(setOf("dataType", "participantId", "startDate", "endDate", "responseType", "fileName", "sensorTypes"),
-            parameters.keys)
+        assertEquals(
+            setOf("dataType", "participantId", "startDate", "endDate", "responseType", "fileName", "sensorTypes", "schemaVersion"),
+            parameters.keys,
+        )
         listOf("dataType", "participantId").forEach { name ->
             assertEquals("$name must be required", true, parameters.getValue(name)["required"])
         }
@@ -81,6 +83,11 @@ class ParticipantDownloadContractTest {
         val responseType = parameters["responseType"]!!["schema"]!! as Map<*, *>
         assertEquals("csv", responseType["default"])
         assertEquals(listOf("csv", "json"), responseType["enum"])
+        val schemaVersion = parameters.getValue("schemaVersion")
+        assertEquals(false, schemaVersion["required"])
+        assertTrue((schemaVersion["description"] as String).contains("responseType=json"))
+        val versionSchema = schemaVersion["schema"] as Map<*, *>
+        assertEquals(mapOf("type" to "integer", "enum" to listOf(1, 2), "default" to 1), versionSchema)
         val responses = operation["responses"]!! as Map<*, *>
         val success = responses["200"]!! as Map<*, *>
         val content = success["content"]!! as Map<*, *>
