@@ -38,7 +38,24 @@ public interface StudyComplianceApi {
 
         public const val STUDY_ID_PATH: String = "/{$STUDY_ID}"
 
+        public const val ALERTS: String = STUDY + STUDY_ID_PATH + "/alerts"
+        public const val ACKNOWLEDGE: String = ALERTS + "/{alertId}/acknowledge"
+        public const val CLEAR: String = ALERTS + "/{alertId}/clear"
     }
+
+    @GET(V3_BASE + ALERTS)
+    public fun getParticipantAlerts(
+        @Path(STUDY_ID) studyId: UUID,
+        @retrofit2.http.Query("limit") limit: Int = 100,
+        @retrofit2.http.Query("offset") offset: Int = 0,
+    ): ParticipantAlertPage
+
+    @POST(V3_BASE + ACKNOWLEDGE)
+    public fun acknowledgeParticipantAlert(@Path(STUDY_ID) studyId: UUID, @Path("alertId") alertId: UUID): OK
+
+    @POST(V3_BASE + CLEAR)
+    public fun clearParticipantAlert(@Path(STUDY_ID) studyId: UUID, @Path("alertId") alertId: UUID): OK
+
     @GET(BASE + STUDY + STUDY_ID_PATH)
     public fun getStudyComplianceViolations(
         @Path(STUDY_ID) studyId: UUID,

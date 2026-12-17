@@ -38,6 +38,7 @@ buildscript {
             'ch.qos.logback:logback-classic:1.6.6',
             'com.github.jknack:handlebars:4.5.8',
             'com.fasterxml.jackson.core:jackson-databind:2.22.3',
+            'org.json:json:20260814',
         ]
         securityClasspathFloors.each { classpath it }
     }

@@ -33,14 +33,15 @@ class EnrollmentReplayApiContractTest {
     fun enrollV4CarriesTheDurableAttemptAndClientProposedCredential() {
         val studyId = UUID.randomUUID()
         val participantId = "participant"
-        val device = AndroidDevice("phone", "model", "codename", "brand", "14", "34", "product", "device-instance")
+        val device = AndroidDevice("phone", "model", "codename", "brand", "14", "34", "product")
+        val sourceId = "device-instance"
         val enrollmentCode = "invitation-code"
         val manifestDigest = "manifest-digest"
         val attemptId = UUID.randomUUID().toString()
         val proposedApiKey = "ck_testprefix_testcredential"
         val expected = EnrollmentResponse(UUID.randomUUID(), apiKey = proposedApiKey)
         val headers = mapOf(
-            "X-Chronicle-Random-Device-Id" to device.randomDeviceId,
+            "X-Chronicle-Random-Device-Id" to sourceId,
             "X-Chronicle-Enrollment-Code" to enrollmentCode,
             "X-Chronicle-Manifest-Digest" to manifestDigest,
             "X-Chronicle-Enrollment-Attempt-Id" to attemptId,
@@ -51,14 +52,16 @@ class EnrollmentReplayApiContractTest {
             assertEquals("POST", request.method)
             assertEquals("/chronicle/v4/study/$studyId/participant/$participantId/enroll", request.url.encodedPath)
             headers.forEach { (name, value) -> assertEquals(name, value, request.header(name)) }
-            assertEquals(device, mapper.readValue(readBody(request.body), AndroidDevice::class.java))
+            val body = readBody(request.body)
+            assertEquals(false, mapper.readTree(body).has("randomDeviceId"))
+            assertEquals(device, mapper.readValue(body, AndroidDevice::class.java))
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .header("Content-Type", JSON_MIME_TYPE)
                 .body(mapper.writeValueAsString(expected).toResponseBody(JSON_MIME_TYPE.toMediaType())).build()
         })).create(StudyApi::class.java)
 
         assertEquals(expected, api.enrollV4(
-            studyId, participantId, device.randomDeviceId, device,
+            studyId, participantId, sourceId, device,
             enrollmentCode, manifestDigest, attemptId, proposedApiKey,
         ))
     }

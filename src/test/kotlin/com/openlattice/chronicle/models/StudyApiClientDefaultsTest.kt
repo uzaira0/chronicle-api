@@ -6,6 +6,7 @@ import com.openlattice.chronicle.authorization.AuthorizationsApi
 import com.openlattice.chronicle.authorization.AuthorizedObjectsSearchResult
 import com.openlattice.chronicle.authorization.Permission
 import com.openlattice.chronicle.authorization.SecurableObjectType
+import com.openlattice.chronicle.data.ParticipationStatus
 import com.openlattice.chronicle.settings.AppUsageFrequency
 import com.openlattice.chronicle.sources.AndroidDevice
 import com.openlattice.chronicle.study.AndroidDiagnosticCodeSummary
@@ -14,6 +15,7 @@ import com.openlattice.chronicle.study.AndroidDiagnosticsPage
 import com.openlattice.chronicle.study.EnrollmentResponse
 import com.openlattice.chronicle.study.StudyApi
 import com.openlattice.chronicle.study.StudyLifecycleApi
+import com.openlattice.chronicle.study.StudyLifecycleStatus
 import com.openlattice.chronicle.study.StudyUpdate
 import com.openlattice.chronicle.survey.AppUsageFrequencyResponse
 import com.openlattice.chronicle.survey.SurveyApi
@@ -36,11 +38,11 @@ import java.util.UUID
 class StudyApiClientDefaultsTest {
     private val requests = mutableListOf<Request>()
 
-    private fun <T> api(body: String, type: Class<T>): T {
+    private fun <T> api(body: String, type: Class<T>, status: Int = 200): T {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             requests += request
-            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(status).message("OK")
                 .header("Content-Type", "application/json")
                 .body(body.toResponseBody("application/json".toMediaType())).build()
         }.build()
@@ -50,6 +52,19 @@ class StudyApiClientDefaultsTest {
     }
 
     private fun api(body: String): StudyApi = api(body, StudyApi::class.java)
+
+    @Test
+    fun participantStatusHasNoBodyAndStudyLifecycleReadsTheEnum() {
+        val study = UUID.randomUUID()
+        val client = api("", StudyApi::class.java, 204)
+        assertEquals(Unit, client.updateParticipationStatus(study, "p1", ParticipationStatus.PAUSED, "\"3\""))
+        val request = requests.single()
+        assertEquals("PATCH", request.method)
+        assertEquals("\"3\"", request.header("If-Match"))
+        assertEquals("PAUSED", request.url.queryParameter("participationStatus"))
+        val lifecycle = api("\"ARCHIVED\"", StudyLifecycleApi::class.java)
+        assertEquals(StudyLifecycleStatus.ARCHIVED, lifecycle.getStudyLifecycleStatus(study))
+    }
 
     private fun HttpUrl.params(): Map<String, String?> = queryParameterNames.associateWith { queryParameter(it) }
 
@@ -115,17 +130,20 @@ class StudyApiClientDefaultsTest {
     @Test
     fun anEnrollmentWithoutAnInvitationSendsNoInvitationHeaders() {
         val studyId = UUID.randomUUID()
-        val device = AndroidDevice("phone", "model", "codename", "brand", "14", "34", "product", "device-instance")
+        val device = AndroidDevice("phone", "model", "codename", "brand", "14", "34", "product")
+        val sourceId = "device-instance"
         val issued = EnrollmentResponse(UUID.randomUUID())
 
-        assertEquals(issued, api(mapper.writeValueAsString(issued)).enrollV4(studyId, "p-001", device.randomDeviceId, device))
+        assertEquals(issued, api(mapper.writeValueAsString(issued)).enrollV4(studyId, "p-001", sourceId, device))
 
         val request = requests.single()
         assertEquals("/chronicle/v4/study/$studyId/participant/p-001/enroll", request.url.encodedPath)
-        assertEquals(device.randomDeviceId, request.header("X-Chronicle-Random-Device-Id"))
+        assertEquals(sourceId, request.header("X-Chronicle-Random-Device-Id"))
         listOf("X-Chronicle-Enrollment-Code", "X-Chronicle-Manifest-Digest", "X-Chronicle-Enrollment-Attempt-Id",
             "X-Chronicle-Proposed-Api-Key").forEach { assertNull(it, request.header(it)) }
-        assertEquals(device, mapper.readValue(readBody(request.body), AndroidDevice::class.java))
+        val body = readBody(request.body)
+        assertEquals(false, mapper.readTree(body).has("randomDeviceId"))
+        assertEquals(device, mapper.readValue(body, AndroidDevice::class.java))
     }
 
     /**

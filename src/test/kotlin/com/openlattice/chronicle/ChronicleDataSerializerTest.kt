@@ -7,7 +7,7 @@ import org.apache.commons.lang3.RandomUtils
 import org.junit.Assert
 import org.junit.Test
 import java.time.OffsetDateTime
-import java.util.*
+import java.util.TimeZone
 
 /**
  *
@@ -17,8 +17,6 @@ class ChronicleDataSerializerTest : AbstractJacksonSerializationTest<ChronicleDa
     override val sampleData: ChronicleData
         get() = ChronicleData((0 until 10).map {
             ChronicleUsageEvent(
-                UUID.randomUUID(),
-                RandomStringUtils.secure().nextAlphanumeric(5),
                 RandomStringUtils.secure().nextAlphanumeric(5),
                 RandomStringUtils.secure().nextAlphanumeric(5),
                 RandomUtils.secure().randomInt(0, 100),

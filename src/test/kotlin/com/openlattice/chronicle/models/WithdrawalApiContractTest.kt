@@ -14,8 +14,14 @@ class WithdrawalApiContractTest {
             .substringBefore("/chronicle/v4/study/")
             .replace(Regex("\\s+"), " ")
 
-        assertTrue(withdrawalPath.contains("name: X-Chronicle-Withdrawal-Request-Id"))
-        assertTrue(withdrawalPath.contains("required: true"))
+        val header = withdrawalPath.substringAfter("name: X-Chronicle-Withdrawal-Request-Id", "")
+            .substringBefore("responses:")
+        assertTrue(header.contains("required: true"))
+        val pattern = Regex(header.substringAfter("pattern: '").substringBefore("'"))
+        val id = "abcdef12-3456-4789-abcd-123456789abc"
+        assertTrue(pattern.matches(id))
+        assertTrue(pattern.matches(id.uppercase()))
+        assertFalse(pattern.matches("1-2-3-4-5"))
         assertTrue(withdrawalPath.contains("canonical lowercase UUID"))
         assertTrue(withdrawalPath.contains("exact bound retry"))
         assertFalse(withdrawalPath.contains("derived deterministically from the credential"))

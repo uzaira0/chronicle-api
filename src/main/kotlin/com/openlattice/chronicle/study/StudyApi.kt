@@ -3,7 +3,7 @@ package com.openlattice.chronicle.study
 import com.openlattice.chronicle.generated.ChronicleHeaders
 import com.openlattice.chronicle.EditRevisionApi
 
-import com.openlattice.chronicle.android.AndroidDeviceSensorAvailability
+import com.openlattice.chronicle.android.StudySensorAvailability
 import com.openlattice.chronicle.collection.CollectionUploadEvidence
 import com.openlattice.chronicle.android.UploadReceipt
 import com.openlattice.chronicle.android.AndroidSensorSample
@@ -110,6 +110,7 @@ public interface StudyApi {
         public const val APP_NETWORK_USAGE_PATH: String = "/app-network-usage"
         public const val DEVICE_SETTINGS_PATH: String = "/device-settings"
         public const val UPLOAD_DIAGNOSTICS_PATH: String = "/upload-diagnostics"
+        public const val RELEASE_DIAGNOSTICS_PATH: String = "/release-diagnostics"
         public const val SCREEN_TIME_PATH: String = "/screen-time"
 
         /** `settings/collection/{android|ios}`: one platform's projection of the DataCollection setting. */
@@ -131,7 +132,7 @@ public interface StudyApi {
             AUDIO_ACTIVITY_PATH, AUDIO_CONTENT_PATH,
             NOTIFICATION_ACTIVITY_PATH, SLEEP_PATH, ACTIVITY_RECOGNITION_PATH,
             HEALTH_CONNECT_PATH, CONNECTIVITY_STATE_PATH, APP_NETWORK_USAGE_PATH,
-            DEVICE_SETTINGS_PATH, UPLOAD_DIAGNOSTICS_PATH,
+            DEVICE_SETTINGS_PATH, UPLOAD_DIAGNOSTICS_PATH, RELEASE_DIAGNOSTICS_PATH,
             SCREEN_TIME_PATH, SCREEN_STATE_PATH, MOTION_ACTIVITY_PATH, PEDOMETER_PATH, NETWORK_PATH_PATH,
             SOUND_CLASSIFICATION_PATH, USER_IDENTIFICATION_PATH,
         )
@@ -240,7 +241,7 @@ public interface StudyApi {
 
     /**
      * Registers a participant in a study and creates the corresponding candidate if they do not exist.
-     * @param participant The participant to register
+     * @param participant The participant to register. ERASED and UNKNOWN are read-only statuses.
      * @return The id of the candidate that is created.
      */
     @POST(BASE + STUDY_ID_PATH + PARTICIPANT_PATH)
@@ -305,7 +306,7 @@ public interface StudyApi {
      * @return A list of sensor availability records.
      */
     @GET(BASE + STUDY_ID_PATH + ANDROID_PATH + SENSORS_PATH + AVAILABILITY_PATH)
-    public fun getStudySensorAvailability(@Path(STUDY_ID) studyId: UUID): List<AndroidDeviceSensorAvailability>
+    public fun getStudySensorAvailability(@Path(STUDY_ID) studyId: UUID): List<StudySensorAvailability>
 
     @GET(BASE + STUDY_ID_PATH + PARTICIPANTS_PATH)
     public fun getStudyParticipants(
@@ -389,10 +390,11 @@ public interface StudyApi {
     ): Iterable<Map<String, Any>>
 
     /**
-     * Updates participation status of participant in specified study
+     * Updates participation status of participant in specified study.
+     * A nullable Unit keeps the 204 response boxed because Retrofit rejects JVM void methods.
      * @param studyId studyId
      * @param participantId participantId
-     * @param participationStatus new status value
+     * @param participationStatus ENROLLED, PAUSED, COLLECTION_COMPLETED or NOT_ENROLLED
      * @param revision `"<statusRevision>"` of the participant as read; missing is 428, stale is 412
      */
     @PATCH(BASE + STUDY_ID_PATH + PARTICIPANT_PATH + PARTICIPANT_ID_PATH + STATUS_PATH)
@@ -401,7 +403,7 @@ public interface StudyApi {
         @Path(PARTICIPANT_ID) participantId: String,
         @Query(PARTICIPATION_STATUS) participationStatus: ParticipationStatus,
         @Header(EditRevisionApi.IF_MATCH) revision: String?,
-    ): OK
+    ): Unit?
 
     /**
      * Updates participant annotations (notes and tags).

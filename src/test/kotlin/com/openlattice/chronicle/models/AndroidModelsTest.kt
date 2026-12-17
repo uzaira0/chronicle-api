@@ -8,7 +8,9 @@ import com.openlattice.chronicle.android.ChronicleData
 import com.openlattice.chronicle.android.ChronicleUsageEvent
 import com.openlattice.chronicle.android.ChronicleUsageEventType
 import com.openlattice.chronicle.android.fromInteractionType
+import com.openlattice.chronicle.util.RetrofitBuilders.mapper
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -50,21 +52,18 @@ class AndroidModelsTest {
     // ===== AndroidDeviceSensorAvailability =====
     @Test fun testAndroidDeviceSensorAvailabilityDefaults() {
         val a = AndroidDeviceSensorAvailability()
-        assertEquals("", a.participantId)
-        assertEquals("", a.randomDeviceId)
         assertTrue(a.availableSensors.isEmpty())
         assertNull(a.reportedAt)
     }
     @Test fun testAndroidDeviceSensorAvailabilityCustom() {
         val now = OffsetDateTime.now()
         val a = AndroidDeviceSensorAvailability(
-            participantId = "p1",
-            randomDeviceId = "d1",
             availableSensors = setOf(AndroidSensorType.accelerometer),
             reportedAt = now
         )
-        assertEquals("p1", a.participantId)
-        assertEquals("d1", a.randomDeviceId)
+        val upload = mapper.readTree(mapper.writeValueAsBytes(a))
+        assertFalse(upload.has("participantId"))
+        assertFalse(upload.has("randomDeviceId"))
         assertEquals(1, a.availableSensors.size)
         assertEquals(now, a.reportedAt)
     }
@@ -133,11 +132,8 @@ class AndroidModelsTest {
 
     // ===== ChronicleUsageEvent =====
     @Test fun testChronicleUsageEventConstruction() {
-        val studyId = UUID.randomUUID()
         val now = OffsetDateTime.now()
         val event = ChronicleUsageEvent(
-            studyId = studyId,
-            participantId = "p1",
             appPackageName = "com.example.app",
             interactionType = "Move to Foreground",
             timestamp = now,
@@ -145,8 +141,7 @@ class AndroidModelsTest {
             user = "user1",
             applicationLabel = "ExampleApp"
         )
-        assertEquals(studyId, event.studyId)
-        assertEquals("p1", event.participantId)
+        assertEquals("ExampleApp", event.applicationLabel)
         assertEquals("com.example.app", event.appPackageName)
         assertEquals("Move to Foreground", event.interactionType)
         assertEquals(now, event.timestamp)

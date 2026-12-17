@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.study
 
+import com.openlattice.chronicle.data.PurgeCutoff
 import java.util.UUID
 
 /**
@@ -23,6 +24,7 @@ public data class EnrollmentResponse(
     val apiKey: String? = null,
     /** The phone consumes only stops after this enrollment response, including before its first status poll. */
     val hardStopGeneration: Long? = null,
+    val purgeCutoff: PurgeCutoff? = null,
 ) {
     /** The key is a credential, so log lines and error messages show only whether one was issued. */
     override fun toString(): String =
